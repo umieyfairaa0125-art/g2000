@@ -1,14 +1,13 @@
 
-
 """
-Canon PIXMA G2000 USB identification profile.
-USB identifiers are observations, not definitive
-proof of printer model.
-"""
+Fixma PIXMA - Canon device identification.
 
-MODEL = "Canon PIXMA G2000"
+USB VID/PID alone must not be treated as
+definitive proof of printer model.
+"""
 
 USB_VENDOR_ID = 0x04A9
+
 OBSERVED_PRODUCT_IDS = {
     0x12FE,
     0x1795,
@@ -23,15 +22,15 @@ def identify_device(vendor_id, product_id, friendly_name=""):
             "confidence": "none",
         }
 
-    known_product = product_id in OBSERVED_PRODUCT_IDS
+    observed = product_id in OBSERVED_PRODUCT_IDS
 
     return {
         "detected": True,
-        "model": MODEL if known_product else None,
-        "confidence": (
-            "provisional"
-            if known_product else "vendor_only"
+        "candidate_model": (
+            "Canon PIXMA G2000" if observed else None
         ),
+        "model_verified": False,
+        "confidence": "unverified",
         "vendor_id": f"{vendor_id:04X}",
         "product_id": f"{product_id:04X}",
         "friendly_name": friendly_name,
@@ -46,5 +45,6 @@ if __name__ == "__main__":
         "Canon Device"
     )
 
-    print(result)
+    for key, value in result.items():
+        print(f"{key}: {value}")
 
