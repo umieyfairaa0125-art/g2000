@@ -1,30 +1,50 @@
 
-class CanonG2000:
-    MODEL = "Canon PIXMA G2000"
-    USB_VENDOR_ID = "04A9"
-    USB_PRODUCT_ID = "1795"
 
-    def __init__(self):
-        self.model = self.MODEL
-        self.firmware = None
-        self.connected = False
+"""
+Canon PIXMA G2000 USB identification profile.
+USB identifiers are observations, not definitive
+proof of printer model.
+"""
 
-    def identify(self):
+MODEL = "Canon PIXMA G2000"
+
+USB_VENDOR_ID = 0x04A9
+OBSERVED_PRODUCT_IDS = {
+    0x12FE,
+    0x1795,
+}
+
+
+def identify_device(vendor_id, product_id, friendly_name=""):
+    if vendor_id != USB_VENDOR_ID:
         return {
-            "model": self.model,
-            "vendor_id": self.USB_VENDOR_ID,
-            "product_id": self.USB_PRODUCT_ID,
-            "firmware": self.firmware,
-            "connected": self.connected,
-            "reset_supported": False,
-            "message": (
-                "Diagnostic profile only. "
-                "No reset commands are implemented."
-            )
+            "detected": False,
+            "model": None,
+            "confidence": "none",
         }
 
-    def set_connection(self, connected):
-        self.connected = bool(connected)
+    known_product = product_id in OBSERVED_PRODUCT_IDS
 
-    def set_firmware(self, firmware):
-        self.firmware = firmware
+    return {
+        "detected": True,
+        "model": MODEL if known_product else None,
+        "confidence": (
+            "provisional"
+            if known_product else "vendor_only"
+        ),
+        "vendor_id": f"{vendor_id:04X}",
+        "product_id": f"{product_id:04X}",
+        "friendly_name": friendly_name,
+        "reset_supported": False,
+    }
+
+
+if __name__ == "__main__":
+    result = identify_device(
+        0x04A9,
+        0x12FE,
+        "Canon Device"
+    )
+
+    print(result)
+
